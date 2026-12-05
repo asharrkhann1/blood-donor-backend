@@ -1,10 +1,13 @@
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { assertUuid, httpError, requireJsonObject, throwIfDbError } = require('../../lib/helpers');
 
 const FORTY_EIGHT_HOURS_MS = 48 * 60 * 60 * 1000;
-const FALLBACK_STORE_PATH = path.join(__dirname, '..', '..', 'data', 'direct-messages.json');
+const FALLBACK_STORE_PATH = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'bloodbridge-direct-messages.json')
+  : path.join(__dirname, '..', '..', 'data', 'direct-messages.json');
 
 function readFallbackMessages() {
   try {
