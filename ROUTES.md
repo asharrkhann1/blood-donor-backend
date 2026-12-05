@@ -56,6 +56,16 @@ All errors return JSON:
 | `PATCH` | `/api/connections/:id/respond` | Target Donor / Admin | Respond to a pending connection (`Accepted` or `Declined`) |
 | `GET` | `/api/requests/:id/messages` | Participant / Admin | List messages for a blood request |
 | `POST` | `/api/requests/:id/messages` | Verified Donor / Admin | Message a recipient on an open blood request |
+| `GET` | `/api/chat/contacts` | Profile Required | List reachable BloodBridge contacts |
+| `GET` | `/api/chat/conversations` | Profile Required | List Facebook-style conversations sorted by latest message |
+| `GET` | `/api/chat/messages/:peerId` | Profile Required | List chronological chat messages with `:peerId` |
+| `POST` | `/api/chat/messages` | Profile Required | Send a direct chat message to `receiver_id` |
+| `GET` | `/api/chat/stream` | Profile Required | Real-time SSE stream (`message`, `typing`, `presence`) |
+| `GET` | `/api/chat/contacts` | Profile Required | List reachable BloodBridge contacts with online flags |
+| `GET` | `/api/chat/conversations` | Profile Required | List Facebook-style conversations sorted by latest message |
+| `GET` | `/api/chat/messages/:peerId` | Profile Required | List chronological chat messages with `:peerId` |
+| `POST` | `/api/chat/messages` | Profile Required | Send a direct real-time chat message to `receiver_id` |
+| `POST` | `/api/chat/typing` | Profile Required | Broadcast real-time typing indicator to `receiver_id` |
 
 ---
 
@@ -440,3 +450,27 @@ Allows a **verified donor** (`role === 'donor'` and `is_verified === true`) or *
   }
 }
 ```
+
+---
+
+## Direct Messenger Chat (`modules/chat`)
+
+All chat routes require `Authorization: Bearer <token>` and a user profile (`req.profile`). Real-time message delivery, typing indicators, and online presence are handled directly via Supabase Realtime (`postgres_changes` on `public.messages`, Broadcast, and Presence).
+
+- `GET /api/chat/contacts` — Returns contacts (verified donors, active request owners, and visible profiles).
+- `GET /api/chat/conversations` — Returns grouped peer conversations sorted by most recent message.
+- `GET /api/chat/messages/:peerId` — Returns the peer summary and chronological thread with `:peerId`.
+- `POST /api/chat/messages` — Sends a direct message (`{ receiver_id, content, blood_request_id?, connection_request_id? }`).
+
+---
+
+## Real-time Messenger Chat (`modules/chat`)
+
+All chat routes require `Authorization: Bearer <token>` (or `?token=<jwt>` on `/api/chat/stream`) and a user profile (`req.profile`).
+
+- `GET /api/chat/stream` — Opens an SSE stream emitting `connected`, `presence`, `message`, and `typing` events.
+- `GET /api/chat/contacts` — Returns contacts (verified donors, active request owners, and profiles) with `online` flags.
+- `GET /api/chat/conversations` — Returns grouped peer conversations sorted by most recent message.
+- `GET /api/chat/messages/:peerId` — Returns the peer summary and chronological thread with `:peerId`.
+- `POST /api/chat/messages` — Sends a direct message (`{ receiver_id, content, blood_request_id?, connection_request_id? }`) and emits it in real time to both sender and receiver.
+- `POST /api/chat/typing` — Emits a real-time typing indicator (`{ receiver_id, is_typing }`) to `receiver_id`.

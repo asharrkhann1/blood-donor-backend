@@ -354,3 +354,6 @@ WITH CHECK (
     )
   )
 );
+
+-- Enable Supabase Realtime for messages table
+ALTER PUBLICATION supabase_realtime ADD TABLE public.messages;

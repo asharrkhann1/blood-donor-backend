@@ -4,6 +4,7 @@ const donorsRouter = require('./modules/donors/route.controller');
 const requestsRouter = require('./modules/requests/route.controller');
 const connectionsRouter = require('./modules/connections/route.controller');
 const messagesRouter = require('./modules/messages/route.controller');
+const chatRouter = require('./modules/chat/route.controller');
 
 const app = express();
 
